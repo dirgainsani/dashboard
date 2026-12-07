@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080d1d" />
+    <title>project_dashboard — SPK & Project Management</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="project_dashboard">
+          <span class="brand-mark">PT</span>
+          <span>
+            <strong>project_dashboard</strong>
+            <small>Monitoring Nilai SPK, HPP, Profit & Pekerjaan Sales</small>
+          </span>
+        </a>
+
+        <nav class="main-nav" id="mainNav" aria-label="Navigasi utama">
+          <button class="nav-link active" data-page="dashboard">
+            ▦ Dashboard & Analitik
+          </button>
+          <button class="nav-link" data-page="projects">
+            ▤ Daftar Project & SPK
+          </button>
+          <button class="nav-link" data-page="sales">♙ Performa Sales</button>
+        </nav>
+
+        <div class="top-actions">
+          <button class="btn btn-ghost" id="exportExcelBtn">
+            ⇩ Export Excel
+          </button>
+          <button class="btn btn-ghost" id="resetDemoBtn">↻ Reset Demo</button>
+          <button class="btn btn-primary" id="addSpkBtn">＋ Tambah SPK</button>
+        </div>
+
+        <button class="mobile-menu" id="mobileMenuBtn">☰</button>
+      </header>
+
+      <main class="main-content">
+        <!-- DASHBOARD -->
+        <section class="page active" id="dashboardPage">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">OVERVIEW</p>
+              <h1>Dashboard & Analitik</h1>
+              <p class="muted">
+                Pantau performa proyek, nilai kontrak, dan profitabilitas secara
+                menyeluruh.
+              </p>
+            </div>
+
+            <div class="heading-tools">
+              <label class="filter-label">
+                Periode
+                <select id="periodFilter">
+                  <option value="all">Semua Periode</option>
+                  <option value="year">Tahun Ini</option>
+                  <option value="month">Bulan Ini</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span>TOTAL NILAI SPK / KONTRAK</span>
+                <i class="kpi-icon purple">Rp</i>
+              </div>
+              <strong id="totalContract">Rp 0</strong>
+              <small id="contractSub">0 SPK tercatat</small>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span>TOTAL HPP</span>
+                <i class="kpi-icon amber">▣</i>
+              </div>
+              <strong id="totalHpp">Rp 0</strong>
+              <small>Akumulasi biaya seluruh SPK</small>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span>TOTAL PROFIT / MARGIN</span>
+                <i class="kpi-icon green">↗</i>
+              </div>
+              <strong id="totalProfit">Rp 0</strong>
+              <small id="profitSub">Margin rata-rata 0%</small>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span>STATUS & DEADLINE SPK</span>
+                <i class="kpi-icon pink">◷</i>
+              </div>
+              <strong id="activeProjects">0 <small>Aktif</small></strong>
+              <small id="deadlineSub">0 mendekati deadline</small>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel sales-composition">
+              <div class="panel-heading">
+                <div>
+                  <h2>Komposisi Nilai SPK, HPP & Margin per Sales</h2>
+                  <p>
+                    Perbandingan nilai kontrak, biaya, dan profit setiap sales
+                  </p>
+                </div>
+                <span class="legend">
+                  <i class="legend-contract"></i> SPK
+                  <i class="legend-hpp"></i> HPP
+                  <i class="legend-profit"></i> Profit
+                </span>
+              </div>
+              <div id="salesComposition" class="composition-list"></div>
+            </article>
+
+            <article class="panel status-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Distribusi Status Project</h2>
+                  <p>Jumlah proyek berdasarkan status saat ini</p>
+                </div>
+              </div>
+              <div id="statusDistribution" class="status-list"></div>
+            </article>
+
+            <article class="panel deadline-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>♧ Monitoring Deadline SPK (Mendekat / Lewat)</h2>
+                  <p>Daftar proyek yang perlu mendapat perhatian</p>
+                </div>
+                <button class="text-button" data-page="projects">
+                  Lihat Semua →
+                </button>
+              </div>
+              <div id="deadlineList" class="deadline-list"></div>
+            </article>
+
+            <article class="panel top-project-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>♧ Top Project Berdasarkan Nilai Profit</h2>
+                  <p>Proyek dengan kontribusi profit tertinggi</p>
+                </div>
+                <span class="tiny-tag">Urut: Profit Tertinggi</span>
+              </div>
+              <div id="topProjects" class="top-project-list"></div>
+            </article>
+          </div>
+
+          <div class="panel chart-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Ringkasan Nilai Proyek</h2>
+                <p>Perbandingan nilai kontrak dan profit per sales</p>
+              </div>
+            </div>
+            <div id="salesBars" class="bar-chart"></div>
+          </div>
+        </section>
+
+        <!-- PROJECT & SPK -->
+        <section class="page" id="projectsPage">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">PROJECT DATABASE</p>
+              <h1>Daftar Project & SPK</h1>
+              <p class="muted">
+                Kelola kontrak, biaya, sales penanggung jawab, dan status
+                proyek.
+              </p>
+            </div>
+            <button class="btn btn-primary" id="addSpkBtn2">
+              ＋ Tambah SPK
+            </button>
+          </div>
+
+          <div class="toolbar panel">
+            <input
+              type="search"
+              id="projectSearch"
+              placeholder="⌕ Cari nomor SPK, proyek, atau client..."
+            />
+
+            <select id="projectSalesFilter">
+              <option value="">Semua Sales</option>
+            </select>
+
+            <select id="projectStatusFilter">
+              <option value="">Semua Status</option>
+              <option>Persiapan</option>
+              <option>On Progress</option>
+              <option>Menunggu BAST</option>
+              <option>Selesai</option>
+              <option>Hold</option>
+            </select>
+
+            <button class="btn btn-ghost" id="exportCsvBtn">
+              ⇩ Export CSV
+            </button>
+          </div>
+
+          <div class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>NO. SPK / PROJECT</th>
+                    <th>CLIENT</th>
+                    <th>SALES</th>
+                    <th>NILAI SPK</th>
+                    <th>HPP</th>
+                    <th>PROFIT</th>
+                    <th>DEADLINE</th>
+                    <th>STATUS</th>
+                    <th>AKSI</th>
+                  </tr>
+                </thead>
+                <tbody id="projectsTable"></tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="projectCount"></div>
+          </div>
+        </section>
+
+        <!-- SALES -->
+        <section class="page" id="salesPage">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">SALES MANAGEMENT</p>
+              <h1>Performa & Manajemen Sales</h1>
+              <p class="muted">
+                Tambah, ubah, pilih, dan nonaktifkan sales tanpa menghapus
+                histori proyek.
+              </p>
+            </div>
+            <button class="btn btn-primary" id="addSalesBtn">
+              ＋ Tambah Sales
+            </button>
+          </div>
+
+          <div class="sales-cards" id="salesCards"></div>
+
+          <div class="panel table-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Daftar Sales</h2>
+                <p>Nama sales yang tersedia untuk penugasan SPK</p>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>NAMA SALES</th>
+                    <th>JUMLAH SPK</th>
+                    <th>TOTAL NILAI SPK</th>
+                    <th>TOTAL PROFIT</th>
+                    <th>STATUS</th>
+                    <th>AKSI</th>
+                  </tr>
+                </thead>
+                <tbody id="salesTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        project_dashboard <span>•</span> Demo operasional — data tersimpan di
+        browser ini
+      </footer>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT SPK -->
+    <div class="modal-backdrop" id="spkModal" aria-hidden="true">
+      <section class="modal">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">PROJECT MANAGEMENT</p>
+            <h2 id="spkModalTitle">Tambah SPK</h2>
+          </div>
+          <button class="icon-button" data-close="spkModal">×</button>
+        </div>
+
+        <form id="spkForm">
+          <input type="hidden" id="spkId" />
+
+          <div class="form-grid">
+            <label
+              >Nomor SPK *
+              <input id="spkNumber" required placeholder="SPK/001/2026" />
+            </label>
+
+            <label
+              >Nama Proyek *
+              <input
+                id="spkName"
+                required
+                placeholder="Pengadaan perangkat jaringan"
+              />
+            </label>
+
+            <label
+              >Nama Client
+              <input id="spkClient" placeholder="Nama perusahaan / instansi" />
+            </label>
+
+            <label
+              >Sales *
+              <select id="spkSales" required></select>
+            </label>
+
+            <label
+              >Nilai Kontrak (Rp) *
+              <input
+                id="spkContract"
+                type="number"
+                min="0"
+                required
+                placeholder="100000000"
+              />
+            </label>
+
+            <label
+              >HPP (Rp) *
+              <input
+                id="spkHpp"
+                type="number"
+                min="0"
+                required
+                placeholder="75000000"
+              />
+            </label>
+
+            <label
+              >Tanggal Mulai
+              <input id="spkStart" type="date" />
+            </label>
+
+            <label
+              >Deadline
+              <input id="spkDeadline" type="date" />
+            </label>
+
+            <label
+              >Status
+              <select id="spkStatus">
+                <option>Persiapan</option>
+                <option>On Progress</option>
+                <option>Menunggu BAST</option>
+                <option>Selesai</option>
+                <option>Hold</option>
+              </select>
+            </label>
+
+            <label class="full"
+              >Catatan
+              <textarea
+                id="spkNotes"
+                rows="3"
+                placeholder="Catatan tambahan..."
+              ></textarea>
+            </label>
+          </div>
+
+          <div class="calculation-preview">
+            <span
+              >Estimasi Profit <strong id="previewProfit">Rp 0</strong></span
+            >
+            <span>Margin <strong id="previewMargin">0%</strong></span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" data-close="spkModal">
+              Batal
+            </button>
+            <button type="submit" class="btn btn-primary">Simpan SPK</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- MODAL SALES -->
+    <div class="modal-backdrop" id="salesModal" aria-hidden="true">
+      <section class="modal modal-small">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">SALES MANAGEMENT</p>
+            <h2 id="salesModalTitle">Tambah Sales</h2>
+          </div>
+          <button class="icon-button" data-close="salesModal">×</button>
+        </div>
+
+        <form id="salesForm">
+          <input type="hidden" id="salesId" />
+
+          <label
+            >Nama Sales *
+            <input
+              id="salesName"
+              required
+              maxlength="80"
+              placeholder="Masukkan nama sales"
+            />
+          </label>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" data-close="salesModal">
+              Batal
+            </button>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- MODAL EXPORT SPK -->
+    <div class="modal-backdrop" id="spkDetailModal" aria-hidden="true">
+      <section class="modal modal-small">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">DOKUMEN PROJECT</p>
+            <h2>Export SPK</h2>
+          </div>
+          <button class="icon-button" data-close="spkDetailModal">×</button>
+        </div>
+
+        <div id="spkDocument"></div>
+
+        <div class="modal-actions">
+          <button class="btn btn-ghost" data-close="spkDetailModal">
+            Tutup
+          </button>
+          <button class="btn btn-primary" id="printSpkBtn">
+            Cetak / Simpan PDF
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Library Export Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- JavaScript Utama -->
+    <script src="app.js"></script>
+  </body>
+</html>
